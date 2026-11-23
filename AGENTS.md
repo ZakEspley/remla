@@ -41,7 +41,7 @@
 - Sync dependencies: `uv sync`
 - Build package: `uv build`
 - Run CLI: `uv run remla --help`
-- Stable Pi releases are published to GitHub Releases. `scripts/install.sh` installs a release into `/opt/remla`; `packaging/remla.service` runs its stable `/opt/remla/current` symlink as the `remla` service account. Source version is `0.5.0`; `0.4.5` remains the last published stable release until the tag/release completes. Do not run this installer on a development workstation except with `--dry-run`.
+- Stable Pi releases are published to GitHub Releases. `scripts/install.sh` installs a release into `/opt/remla`; `packaging/remla.service` runs its stable `/opt/remla/current` symlink as the `remla` service account. Source version `0.5.0` is published at tag `v0.5.0`. Photo1 still runs its isolated 0.4.6 test runtime, not the published release. Do not run this installer on a development workstation except with `--dry-run`.
 
 ## Lint / format
 - No lint or formatter configuration is present in this repo.
