@@ -92,7 +92,31 @@ four charged attempts, but **no supervised browser acceptance under the new
 policy** has been completed; do not infer photo quality or physical safety
 from service health or charges alone.
 
-**Token-log hardening rollout:** the operator approved a clear restart window.
+**Current shared-site test deployment (PR #94, `0bf8d46`):** photo1 now runs
+`/opt/remla/releases/0.5.0-photoelectric-capabilities-a827493fa351/venv`, an
+isolated test build with JSON `lab.capabilities`, not the published stable
+release. The site is byte-identical to photo2's 309-file archive; selected
+`photo1.yml` device/snapshot configuration, the root snapshot broker/recovery
+units, and the live budget were **not** replaced. Only the selected YAML
+website source paths now point to the pinned staged shared archive; keep
+its pre-switch bytes protected for rollback. Root-private pre-switch site/YAML/nginx/broker/budget
+and link backup with checksum:
+`/opt/remla/backups/photoelectric-parity-before-0bf8d46/` (contents can include
+private data). The exact old website is at
+`/var/www/.remla-photoelectric-before-0bf8d46d`; old runtime at
+`/opt/remla/releases/0.4.6-cyclic-camera-snapshot-tokenlog-de2b17b6bb74/venv`.
+In a supervised failure rollback, confirm no
+`/var/lib/remla-snapshot/transaction.json`, stop ReMLA, restore the former
+site and old runtime link atomically, start ReMLA and verify native `cam`,
+broker timer and service health. The older 10-second/100-attempt runtime below
+is the deeper compatible fallback. **Never restore the old budget archive over
+the live budget:** a 2592×1944 owner API capture after this switch added a
+new charge. Its one-use ticket downloaded through nginx and reuse failed;
+MediaMTX recovered. The operator tested the shared site's other controls,
+video, power and wheel direction, but did not test the browser snapshot
+button/overlay/cooldown. Keep backups until that acceptance is complete.
+
+**Earlier token-log hardening rollout:** the operator approved a clear restart window.
 An offline wheel (SHA-256 `de2b17b6bb74d9e56c48a7ebab24fc1e12f1cd652cda6e5f48332afc181edd5f`)
 was installed into an isolated clone at
 `/opt/remla/releases/0.4.6-cyclic-camera-snapshot-tokenlog-de2b17b6bb74/venv`.

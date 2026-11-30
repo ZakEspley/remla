@@ -19,6 +19,15 @@ Providers implement `get_power_state` and `set_power_state`. A provider and
 every routed consumer must share one named lock group. ReMLA rejects invalid
 providers, targets, and lock assignments during startup.
 
+Photo2's selected installed YAML uses one `pdu` group for `PEpdu`,
+`Electrometer`, `Multimeter`, `HgNeLamp` and `Ambient`; its other devices retain
+their own groups. The operator confirmed the original pre-0.5.0 outlet map
+is correct and the new selected YAML preserves it. These four public routed
+device names, but **not** PDU topology, are sent in JSON `lab.capabilities`;
+browser display gating never replaces backend owner/route checks. Stop before
+actuating if physical wiring has since changed. Keep passwords and any
+root-private backup YAML out of this repository.
+
 `PDUOutlet` supports `apiMode: rest` for DLI controllers with the REST-style
 API enabled. REST mode uses HTTP Digest authentication, reads each outlet's
 physical state, maps ReMLA outlet numbers to DLI's zero-based indexes, and uses
