@@ -99,8 +99,8 @@ release. The site is byte-identical to photo2's 309-file archive; selected
 `photo1.yml` device/snapshot configuration, the root snapshot broker/recovery
 units, and the live budget were **not** replaced. Only the selected YAML
 website source paths now point to the pinned staged shared archive; keep
-its pre-switch bytes protected for rollback. Root-private pre-switch site/YAML/nginx/broker/budget
-and link backup with checksum:
+its pre-switch bytes protected for rollback. Root-private pre-switch
+site/YAML/nginx/broker/budget and link backup with checksum:
 `/opt/remla/backups/photoelectric-parity-before-0bf8d46/` (contents can include
 private data). The exact old website is at
 `/var/www/.remla-photoelectric-before-0bf8d46d`; old runtime at
@@ -109,16 +109,21 @@ In a supervised failure rollback, confirm no
 `/var/lib/remla-snapshot/transaction.json`, stop ReMLA, restore the former
 site and old runtime link atomically, and restore the original selected YAML
 from the protected backup (the current YAML points to the new shared website
-source). **Do not restore the archived snapshot budget**. Start ReMLA and verify native `cam`,
+source). **Do not restore the archived snapshot budget**. Start ReMLA and verify
+native `cam`,
 broker timer and service health. The older 10-second/100-attempt runtime below
 is the deeper compatible fallback. **Never restore the old budget archive over
 the live budget:** a 2592×1944 owner API capture after this switch added a
 new charge. Its one-use ticket downloaded through nginx and reuse failed;
-MediaMTX recovered. The operator tested the shared site's other controls,
-video, power and wheel direction, but did not test the browser snapshot
-button/overlay/cooldown. Keep backups until that acceptance is complete.
+MediaMTX recovered. The operator then accepted the photo1 browser snapshot:
+the button produced a private download, the warning was visible only while
+pending, and live video returned. The operator also reports other controls,
+video, power and wheel direction working on both hosts. Cooldown/error UI,
+reboot and fault recovery remain untested; keep protected backups and the
+current live budget until those risks are separately reviewed.
 
-**Earlier token-log hardening rollout:** the operator approved a clear restart window.
+**Earlier token-log hardening rollout:** the operator approved a clear restart
+window.
 An offline wheel (SHA-256 `de2b17b6bb74d9e56c48a7ebab24fc1e12f1cd652cda6e5f48332afc181edd5f`)
 was installed into an isolated clone at
 `/opt/remla/releases/0.4.6-cyclic-camera-snapshot-tokenlog-de2b17b6bb74/venv`.
