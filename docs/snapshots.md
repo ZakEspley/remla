@@ -107,7 +107,9 @@ private data). The exact old website is at
 `/opt/remla/releases/0.4.6-cyclic-camera-snapshot-tokenlog-de2b17b6bb74/venv`.
 In a supervised failure rollback, confirm no
 `/var/lib/remla-snapshot/transaction.json`, stop ReMLA, restore the former
-site and old runtime link atomically, start ReMLA and verify native `cam`,
+site and old runtime link atomically, and restore the original selected YAML
+from the protected backup (the current YAML points to the new shared website
+source). **Do not restore the archived snapshot budget**. Start ReMLA and verify native `cam`,
 broker timer and service health. The older 10-second/100-attempt runtime below
 is the deeper compatible fallback. **Never restore the old budget archive over
 the live budget:** a 2592×1944 owner API capture after this switch added a
