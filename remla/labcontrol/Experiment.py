@@ -301,6 +301,7 @@ class Experiment(object):
                     "Experiment/controlStatus/0,You are connected but do not have control of the lab equipment.",
                 )
             await self.send_state_snapshot(websocket)
+            await self.send_json_event(websocket, "lab.capabilities", self.public_lab_capabilities())
             await self.send_ui_state_snapshot(websocket)
             await self.send_control_state(websocket)
             await self.publish_queue_state()
@@ -1004,6 +1005,13 @@ class Experiment(object):
     async def send_json_event(self, websocket, name, data):
         if self.uses_json_protocol(websocket):
             await self.sendDataToClient(websocket, self.json_event_frame(name, data))
+
+    def public_lab_capabilities(self):
+        return {
+            "powerDevices": sorted(name for name, device in self.devices.items()
+                                   if getattr(device, "power_route", None) is not None),
+            "stillCapture": self.snapshot_config is not None,
+        }
 
     async def send_state_snapshot(self, websocket):
         async with self._state_publish_lock:

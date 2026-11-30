@@ -166,7 +166,7 @@ Only the server sends `event` frames. `payload.name` identifies the event and
 ```
 
 Version 1 event names include `message`, `command`, `ownership.queue`, `ownership.control`, `ownership.handoff`,
-`alert`, `state.snapshot`, `state.changed`, `ui.state.snapshot`, `ui.state.changed`, `operation.queued`,
+`alert`, `lab.capabilities`, `state.snapshot`, `state.changed`, `ui.state.snapshot`, `ui.state.changed`, `operation.queued`,
 `operation.started`, `operation.completed`, `operation.failed`,
 `reset.started`, `reset.completed`, and `fault`.
 
@@ -183,6 +183,16 @@ It is sent to every JSON connection. `state.changed` contains the next revision
 and one or more changed public device states; clients request a new snapshot
 after a revision gap. Snapshots and changes are published only after successful
 hardware work, reset, recovery, or handoff state changes.
+
+`lab.capabilities` is sent once to each joining JSON client after
+`state.snapshot`. Its public data is `{"powerDevices": ["Electrometer"],
+"stillCapture": true}`: sorted names of configured, validated routed-power devices
+and a boolean for the selected lab's snapshot opt-in. It contains no provider,
+outlet, credential or camera details. Clients must treat a missing or invalid
+snapshot as **no capabilities**, clear it on disconnect and combine it with
+ownership before enabling controls. This is display guidance, not authorization:
+the backend still validates every command and ownership. Legacy clients receive
+no capability event.
 
 `ui.state.snapshot` is sent on JSON connection; `ui.state.changed` is sent to
 all JSON clients after an owner update or a clear on owner disconnect/fault.
