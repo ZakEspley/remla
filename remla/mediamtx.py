@@ -3,6 +3,7 @@ import json
 import os
 import platform
 import shutil
+import subprocess
 import tarfile
 import tempfile
 from dataclasses import dataclass
@@ -29,6 +30,18 @@ class MediaMTXRelease:
 
 def archive_platform(machine: str | None = None) -> str:
     normalized = (machine or platform.machine()).lower()
+    if machine is None and normalized in {"aarch64", "arm64"}:
+        # Pi OS can run a 32-bit userspace under a 64-bit kernel.
+        try:
+            architecture = subprocess.run(
+                ["dpkg", "--print-architecture"], capture_output=True, text=True,
+                check=True, timeout=5,
+            ).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            pass
+        else:
+            if architecture == "armhf":
+                normalized = "armv7"
     platforms = {
         "aarch64": "linux_arm64",
         "arm64": "linux_arm64",

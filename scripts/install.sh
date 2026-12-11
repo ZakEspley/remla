@@ -134,7 +134,7 @@ id "$OPERATOR" >/dev/null 2>&1 || fail "operator account does not exist: $OPERAT
 
 apt-get update
 apt-get install --yes --no-install-recommends \
-    ca-certificates curl i2c-tools nginx pigpio python3-pigpio python3-pip python3-venv \
+    build-essential ca-certificates curl i2c-tools nginx pigpio python3-dev python3-pigpio python3-pip python3-venv \
     python3-libcamera python3-picamera2
 
 if ! getent passwd "$SERVICE_USER" >/dev/null; then

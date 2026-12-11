@@ -1,5 +1,6 @@
 import hashlib
 import os
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -18,8 +19,14 @@ MAIN = ROOT / "remla" / "main.py"
 
 
 class PiInstallerTests(unittest.TestCase):
+    def test_installer_provisions_native_wheel_build_dependencies_before_pip(self):
+        installer = INSTALLER.read_text().replace("\\\n", " ")
+        apt_install = next(line for line in installer.splitlines() if line.startswith("apt-get install "))
+        self.assertTrue({"build-essential", "python3-dev"}.issubset(shlex.split(apt_install)))
+        self.assertLess(installer.index(apt_install), installer.index('"$release_directory/venv/bin/pip" install'))
+
     def test_downloaded_release_rejects_each_bad_or_missing_checksum(self):
-        assets = ["remla-0.5.0-py3-none-any.whl", "requirements.txt", "remla.service", "49-remla.rules"]
+        assets = ["remla-0.5.1-py3-none-any.whl", "requirements.txt", "remla.service", "49-remla.rules"]
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             for name in assets:
@@ -44,7 +51,7 @@ class PiInstallerTests(unittest.TestCase):
                 (root / name).write_bytes(b"corrupted")
                 with self.subTest(asset=name, case="corrupt"):
                     result = subprocess.run(
-                        ["bash", str(INSTALLER), "--version", "0.5.0", "--dry-run"],
+                        ["bash", str(INSTALLER), "--version", "0.5.1", "--dry-run"],
                         env=env, text=True, capture_output=True,
                     )
                     self.assertNotEqual(result.returncode, 0, result.stdout)
@@ -55,16 +62,16 @@ class PiInstallerTests(unittest.TestCase):
                 )
                 with self.subTest(asset=name, case="missing"):
                     result = subprocess.run(
-                        ["bash", str(INSTALLER), "--version", "0.5.0", "--dry-run"],
+                        ["bash", str(INSTALLER), "--version", "0.5.1", "--dry-run"],
                         env=env, text=True, capture_output=True,
                     )
                     self.assertNotEqual(result.returncode, 0, result.stdout)
 
     def test_release_version_is_consistent(self):
-        self.assertEqual(tomllib.loads(PYPROJECT.read_text())["project"]["version"], "0.5.0")
-        self.assertIn('__version__ = "0.5.0"', MAIN.read_text())
+        self.assertEqual(tomllib.loads(PYPROJECT.read_text())["project"]["version"], "0.5.1")
+        self.assertIn('__version__ = "0.5.1"', MAIN.read_text())
         lock = tomllib.loads((ROOT / "uv.lock").read_text())
-        self.assertEqual(next(pkg["version"] for pkg in lock["package"] if pkg["name"] == "remla"), "0.5.0")
+        self.assertEqual(next(pkg["version"] for pkg in lock["package"] if pkg["name"] == "remla"), "0.5.1")
 
     def test_installed_environment_uses_shared_configuration_paths(self):
         result = subprocess.run(

@@ -1,6 +1,7 @@
 import hashlib
 import io
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -19,6 +20,15 @@ from remla.mediamtx import (
 
 
 class MediaMTXInstallerTests(unittest.TestCase):
+    @patch("remla.mediamtx.platform.machine", return_value="aarch64")
+    @patch("subprocess.run")
+    def test_archive_platform_uses_arm_userspace_architecture(self, run, _machine):
+        for architecture, expected in (("armhf", "linux_armv7"), ("arm64", "linux_arm64")):
+            with self.subTest(architecture=architecture):
+                run.return_value = subprocess.CompletedProcess([], 0, f"{architecture}\n")
+                self.assertEqual(archive_platform(), expected)
+                self.assertEqual(run.call_args.args[0], ["dpkg", "--print-architecture"])
+
     def test_archive_platform(self):
         self.assertEqual(archive_platform("aarch64"), "linux_arm64")
         self.assertEqual(archive_platform("armv7l"), "linux_armv7")
